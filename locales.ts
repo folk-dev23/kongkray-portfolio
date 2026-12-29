@@ -8,6 +8,9 @@ export const languages: { code: Language, label: string }[] = [
 
 // Each entry contains Thai and Japanese translations of the English text.
 const translations: Record<string, [string, string]> = {
+  'Concept diagram': ['แผนภาพแนวคิด', '構成イメージ'],
+  'Project details': ['รายละเอียดโครงการ', 'プロジェクト詳細'],
+  'Portrait of Kongkray Wongmorn': ['รูปถ่ายของ Kongkray Wongmorn', 'Kongkray Wongmorn の写真'],
   'Work': ['ผลงาน', '制作実績'],
   'Experience': ['ประสบการณ์', '経歴'],
   'About': ['เกี่ยวกับฉัน', '自己紹介'],
