@@ -1,6 +1,6 @@
 # Kongkray Wongmorn — Portfolio
 
-A Japanese stationery-inspired portfolio built with React, TypeScript and Vite. The hanging badge can be dragged or activated with the keyboard. Motion respects reduced-motion preferences.
+A Japanese stationery-inspired portfolio built with React, TypeScript and Vite. The hanging badge can be dragged or activated with the keyboard. Motion respects reduced-motion preferences. English, Thai and Japanese are available through the language selector. The site uses the Prompt font via Google Fonts and a subtle grid background.
 
 ## Development
 
@@ -22,5 +22,5 @@ The `dist` directory contains the static site and its editable source files. Pub
 
 ## Editing
 
-Update portfolio content in `App.tsx`, styles and colors in `styles.css`, and the portrait in `portrait.jpg`.
+Update portfolio content in `App.tsx`, translations in `locales.ts`, styles and colors in `styles.css`, and the portrait in `portrait.jpg`.
 

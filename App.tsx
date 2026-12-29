@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { languages, translate, type Language } from './locales'
 
 type IconName = 'arrow' | 'down' | 'github' | 'shield' | 'network' | 'box' | 'copy' | 'check' | 'menu' | 'close'
 
@@ -28,7 +29,7 @@ const projects: { title: string, category: string, icon: IconName, color: string
   { title: 'Shop Inventory System', category: 'Business systems / Web', icon: 'box', color: 'clay', description: 'A PHP and MySQL inventory tool used in a shop’s daily operations.', detail: 'Built for the shop’s inventory workflow, including stock deduction and stock records.', stack: ['PHP', 'MySQL'] },
 ]
 
-function HangingBadge() {
+function HangingBadge({ t }: { t: (text: string) => string }) {
   const badge = useRef<HTMLButtonElement>(null)
   const motion = useRef({ angle: 0, velocity: 0, frame: 0, dragging: false, startX: 0, startAngle: 0 })
   const [dragging, setDragging] = useState(false)
@@ -94,25 +95,36 @@ function HangingBadge() {
       </g>
     </svg>
     <button ref={badge} className={'id-badge' + (dragging ? ' is-dragging' : '')} type="button"
-      aria-label="Swing the portfolio badge" onPointerDown={start} onPointerMove={move}
+      aria-label={t('Swing the portfolio badge')} onPointerDown={start} onPointerMove={move}
       onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
       onClick={event => { if (event.detail === 0) { motion.current.angle = 12; paint(); settle() } }}>
       <span className="badge-clip" aria-hidden="true"><i /></span>
       <span className="badge-paper">
-        <span className="badge-heading"><span>PORTFOLIO</span><span lang="ja">名札</span></span>
+        <span className="badge-heading"><span>{t('PORTFOLIO')}</span><span lang="ja">名札</span></span>
         <img src="./portrait.jpg" alt="" draggable={false} width="850" height="1062" />
         <span className="badge-name">Kongkray Wongmorn</span>
-        <span className="badge-role">Network Engineering</span>
+        <span className="badge-role">{t('Network Engineering')}</span>
         <svg className="barcode" viewBox="0 0 160 16" preserveAspectRatio="none" aria-hidden="true">
           <path d="M1 0v16m4-16v16m3-16v16m6-16v16m2-16v16m5-16v16m3-16v16m7-16v16m3-16v16m2-16v16m6-16v16m4-16v16m6-16v16m2-16v16m5-16v16m7-16v16m3-16v16m2-16v16m6-16v16m5-16v16m3-16v16m6-16v16m4-16v16m2-16v16m7-16v16m3-16v16m5-16v16m2-16v16m7-16v16m4-16v16m3-16v16m6-16v16m4-16v16m7-16v16m2-16v16m6-16v16m3-16v16m6-16v16m3-16v16" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </span>
     </button>
-    <span className="badge-hint">Drag the badge</span>
+    <span className="badge-hint">{t('Drag the badge')}</span>
   </div>
 }
 
 function App() {
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      const saved = localStorage.getItem('portfolio-language')
+      return saved === 'th' || saved === 'ja' ? saved : 'en'
+    } catch { return 'en' }
+  })
+  const t = (text: string) => translate(language, text)
+  useEffect(() => {
+    document.documentElement.lang = language
+    try { localStorage.setItem('portfolio-language', language) } catch { /* Storage is optional. */ }
+  }, [language])
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('')
   const [openProject, setOpenProject] = useState<number | null>(null)
@@ -172,14 +184,23 @@ function App() {
   }
 
   return <>
-    <a className="skip-link" href="#main">Skip to content</a>
+    <a className="skip-link" href="#main">{t('Skip to content')}</a>
     <header className="header">
       <div className="progress" ref={progress} />
       <div className="header-inner wrap">
         <a className="wordmark" href="#top" onClick={() => setMenuOpen(false)}><span className="seal">KW</span><span>Kongkray <b>Wongmorn</b></span></a>
-        <button className="menu-button" type="button" aria-expanded={menuOpen} aria-controls="nav" onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? 'close' : 'menu'} /> Menu</button>
-        <nav id="nav" className={menuOpen ? 'open' : ''} aria-label="Main navigation">
-          {sections.map(section => <a key={section.id} href={'#' + section.id} aria-current={active === section.id ? 'location' : undefined} onClick={() => setMenuOpen(false)}>{section.label}</a>)}
+        <div className="header-controls">
+          <label className="language-picker">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></svg>
+            <span className="sr-only">{t('Language')}</span>
+            <select value={language} onChange={event => setLanguage(event.target.value as Language)}>
+              {languages.map(item => <option key={item.code} value={item.code} lang={item.code}>{item.label}</option>)}
+            </select>
+          </label>
+          <button className="menu-button" type="button" aria-expanded={menuOpen} aria-controls="nav" onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? 'close' : 'menu'} /> {t('Menu')}</button>
+        </div>
+        <nav id="nav" className={menuOpen ? 'open' : ''} aria-label={t('Main navigation')}>
+          {sections.map(section => <a key={section.id} href={'#' + section.id} aria-current={active === section.id ? 'location' : undefined} onClick={() => setMenuOpen(false)}>{t(section.label)}</a>)}
         </nav>
       </div>
     </header>
@@ -187,89 +208,87 @@ function App() {
       <section className="hero" id="top">
         <div className="hero-layout wrap">
           <div className="hero-copy">
-            <p className="hero-kicker"><span className="rule" /> NETWORK ENGINEERING / DEVOPS</p>
+            <p className="hero-kicker"><span className="rule" /> {t('NETWORK ENGINEERING / DEVOPS')}</p>
             <p className="greeting" lang="ja">はじめまして</p>
             <h1>Kongkray<br />Wongmorn<span className="hero-period">.</span></h1>
-            <p className="intro">Network Engineering student at KMUTNB. I enjoy working with networks, troubleshooting systems and building web tools.</p>
-            <p className="availability"><span /> Open to DevOps internships</p>
+            <p className="intro">{t('Network Engineering student at KMUTNB. I enjoy working with networks, troubleshooting systems and building web tools.')}</p>
+            <p className="availability"><span /> {t('Open to DevOps internships')}</p>
             <div className="hero-actions">
-              <a className="primary-button" href="#work">View selected work <Icon name="down" size={17} /></a>
+              <a className="primary-button" href="#work">{t('View selected work')} <Icon name="down" size={17} /></a>
               <a className="quiet-link" href="https://github.com/folk-dev23" target="_blank" rel="noopener noreferrer"><Icon name="github" size={19} /> GitHub <Icon name="arrow" size={14} /></a>
             </div>
           </div>
-          <HangingBadge />
+          <HangingBadge t={t} />
         </div>
-        <div className="hero-foot wrap"><span>PORTFOLIO</span><span lang="ja">ネットワーク工学</span><span>PATHUM THANI, TH</span></div>
+        <div className="hero-foot wrap"><span>{t('PORTFOLIO')}</span><span lang="ja">ネットワーク工学</span><span>{t('PATHUM THANI, TH')}</span></div>
       </section>
       <section className="work-section section" id="work">
         <div className="wrap">
           <div className="section-head reveal">
-            <div><p className="section-label">01 / PROJECTS</p><h2>Selected work</h2></div>
+            <div><p className="section-label">{t('01 / PROJECTS')}</p><h2>{t('Selected work')}</h2></div>
             <span className="jp-label" lang="ja">制作実績</span>
           </div>
           <div className="project-list">
             {projects.map((project, index) => <article key={project.title} className={'project reveal ' + project.color}>
               <button className="project-trigger" type="button" aria-expanded={openProject === index} aria-controls={'detail-' + index} onClick={() => setOpenProject(openProject === index ? null : index)}>
                 <span className="project-icon"><Icon name={project.icon} size={30} /></span>
-                <span className="project-text"><span className="project-category">{project.category}</span><strong>{project.title}</strong><span className="project-description">{project.description}</span></span>
+                <span className="project-text"><span className="project-category">{t(project.category)}</span><strong>{t(project.title)}</strong><span className="project-description">{t(project.description)}</span></span>
                 <span className="project-toggle" aria-hidden="true">{openProject === index ? '−' : '+'}</span>
               </button>
               <div className={'project-expand' + (openProject === index ? ' expanded' : '')} id={'detail-' + index} aria-hidden={openProject !== index}>
-                <div><p>{project.detail}</p><p className="stack">{project.stack.join(' / ')}</p></div>
+                <div><p>{t(project.detail)}</p><p className="stack">{project.stack.join(' / ')}</p></div>
               </div>
             </article>)}
           </div>
-          <a className="section-link reveal" href="https://github.com/folk-dev23" target="_blank" rel="noopener noreferrer">More on GitHub <Icon name="arrow" size={16} /></a>
+          <a className="section-link reveal" href="https://github.com/folk-dev23" target="_blank" rel="noopener noreferrer">{t('More on GitHub')} <Icon name="arrow" size={16} /></a>
         </div>
       </section>
       <section className="experience-section section" id="experience">
         <div className="wrap">
-          <div className="section-head reveal"><div><p className="section-label">02 / CAREER</p><h2>Experience</h2></div><span className="jp-label" lang="ja">経歴</span></div>
+          <div className="section-head reveal"><div><p className="section-label">{t('02 / CAREER')}</p><h2>{t('Experience')}</h2></div><span className="jp-label" lang="ja">経歴</span></div>
           <div className="timeline">
             {[
               ['Jun 2026 – Aug 2026', 'Back Office & Data Management Officer', 'Green Space', 'Managed product data and coordinated the collection team.'],
               ['Oct 2023 – Apr 2024', 'Network Technician & IT Support', 'Chogun Network Co., Ltd.', 'Installed customer networks and cabling, configured routers and switches, and troubleshot connectivity and IT issues.'],
               ['Oct 2023 – Apr 2024', 'Shop Administrator', 'Daimiao', 'Built an inventory system and managed stock, customer communications, packing and delivery. Concurrent with Chogun under the same owner.'],
             ].map(([date, title, company, description]) => <article className="timeline-item reveal" key={title}>
-              <p className="date">{date}</p><div><h3>{title}</h3><p className="company">{company}</p><p>{description}</p></div>
+              <p className="date">{date}</p><div><h3>{t(title)}</h3><p className="company">{company}</p><p>{t(description)}</p></div>
             </article>)}
           </div>
         </div>
       </section>
       <section className="about-section section" id="about">
         <div className="wrap">
-          <div className="section-head reveal"><div><p className="section-label">03 / BACKGROUND</p><h2>About me</h2></div><span className="jp-label" lang="ja">自己紹介</span></div>
+          <div className="section-head reveal"><div><p className="section-label">{t('03 / BACKGROUND')}</p><h2>{t('About me')}</h2></div><span className="jp-label" lang="ja">自己紹介</span></div>
           <div className="about-grid">
-            <div className="reveal"><h3>Education</h3>
-              <p><b>King Mongkut’s University of Technology North Bangkok</b><br />Network Engineering · Expected 2028</p>
-              <p><b>Phra Nakhon Si Ayutthaya Technical College</b><br />Vocational and High Vocational Certificates · GPA 3.78</p>
-              <p><b>Ayutthaya Wittayalai School</b><br />Lower Secondary Education · GPA 3.45</p>
+            <div className="reveal"><h3>{t('Education')}</h3>
+              <p><b>King Mongkut’s University of Technology North Bangkok</b><br />{t('Network Engineering · Expected 2028')}</p>
+              <p><b>Phra Nakhon Si Ayutthaya Technical College</b><br />{t('Vocational and High Vocational Certificates · GPA 3.78')}</p>
+              <p><b>Ayutthaya Wittayalai School</b><br />{t('Lower Secondary Education · GPA 3.45')}</p>
             </div>
-            <div className="reveal"><h3>Technical skills</h3>
-              <p><b>Networking</b><br />Routers, switches, RJ45 cabling, TCP/UDP, TLS, troubleshooting</p>
-              <p><b>Development</b><br />JavaScript, PHP, React, Node.js, Express, MongoDB, MySQL, Git</p>
-              <p><b>Security & learning</b><br />JWT, 2FA, CSRF protection, Linux (learning), TryHackMe Pre-Security (in progress)</p>
+            <div className="reveal"><h3>{t('Technical skills')}</h3>
+              <p><b>{t('Networking')}</b><br />{t('Routers, switches, RJ45 cabling, TCP/UDP, TLS, troubleshooting')}</p>
+              <p><b>{t('Development')}</b><br />JavaScript, PHP, React, Node.js, Express, MongoDB, MySQL, Git</p>
+              <p><b>{t('Security & learning')}</b><br />{t('JWT, 2FA, CSRF protection, Linux (learning), TryHackMe Pre-Security (in progress)')}</p>
             </div>
           </div>
-          <div className="awards reveal"><h3>Competition highlights</h3><ul>
-            <li>Network Technology — Central Region gold winner and national gold standard, 2025</li>
-            <li>Computer Programming — national gold, 4th runner-up, 2023</li>
-            <li>Elderly fall detection and alert system — gold winner at provincial and Central Region innovation contests, 2022</li>
+          <div className="awards reveal"><h3>{t('Competition highlights')}</h3><ul>
+            {['Network Technology — Central Region gold winner and national gold standard, 2025', 'Computer Programming — national gold, 4th runner-up, 2023', 'Elderly fall detection and alert system — gold winner at provincial and Central Region innovation contests, 2022'].map(award => <li key={award}>{t(award)}</li>)}
           </ul></div>
         </div>
       </section>
       <section className="contact-section section" id="contact">
         <div className="wrap contact-layout reveal">
-          <div><p className="section-label">04 / CONTACT</p><h2>Let’s connect</h2><p>Open to DevOps internship opportunities.</p></div>
+          <div><p className="section-label">{t('04 / CONTACT')}</p><h2>{t('Let’s connect')}</h2><p>{t('Open to DevOps internship opportunities.')}</p></div>
           <div className="contact-actions">
-            <a className="primary-button" href="mailto:kongkray.w@gmail.com">Email me <Icon name="arrow" size={17} /></a>
-            <button className="copy-button" type="button" onClick={copyEmail}><Icon name={copyState === 'Email copied' ? 'check' : 'copy'} size={17} /> Copy email</button>
-            <span className="copy-status" role="status">{copyState}</span>
+            <a className="primary-button" href="mailto:kongkray.w@gmail.com">{t('Email me')} <Icon name="arrow" size={17} /></a>
+            <button className="copy-button" type="button" onClick={copyEmail}><Icon name={copyState === 'Email copied' ? 'check' : 'copy'} size={17} /> {t('Copy email')}</button>
+            <span className="copy-status" role="status">{t(copyState)}</span>
           </div>
         </div>
       </section>
     </main>
-    <footer className="footer"><div className="wrap footer-inner"><span>© {new Date().getFullYear()} Kongkray Wongmorn</span><a href="#top">Back to top ↑</a></div></footer>
+    <footer className="footer"><div className="wrap footer-inner"><span>© {new Date().getFullYear()} Kongkray Wongmorn</span><a href="#top">{t('Back to top')} ↑</a></div></footer>
   </>
 }
 export default App
