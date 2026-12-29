@@ -1,30 +1,26 @@
 # Kongkray Wongmorn — Portfolio
 
-A responsive, static portfolio for a Network Engineering student seeking a DevOps internship.
+A Japanese stationery-inspired portfolio built with React, TypeScript and Vite. The hanging badge can be dragged or activated with the keyboard. Motion respects reduced-motion preferences.
 
-## Run locally
+## Development
 
-Open `index.html` in a browser. The site has no build step or external dependencies.
-
-For a local HTTP server, use any static server. With Node.js installed, for example:
+Install Node.js 20.19+ or 22.12+, then run:
 
 ```sh
-npx http-server . -p 8080
+npm install
+npm run dev
 ```
 
-Then visit `http://localhost:8080`.
+## Production
 
-## Files
+```sh
+npm run build
+npm run preview
+```
 
-- `index.html` — page content and semantic structure
-- `styles.css` — responsive layout and visual styles
-- `script.js` — mobile navigation and footer year
-- `favicon.svg` — site icon
+The `dist` directory contains the static site and its editable source files. Publish its contents to the root of the GitHub Pages branch. The site uses relative URLs and works under a repository path.
 
-## Publish with GitHub Pages
+## Editing
 
-In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save. GitHub will display the published URL when deployment completes.
+Update portfolio content in `App.tsx`, styles and colors in `styles.css`, and the portrait in `portrait.jpg`.
 
-## Customize
-
-Edit the content directly in `index.html`. Color and typography variables are at the top of `styles.css`. Project illustrations are inline SVGs.
