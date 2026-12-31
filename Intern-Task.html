@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intern Task | รายการงานฝึกงาน</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, 'Segoe UI', sans-serif; color: #19243b; background: #f2f5fa; }
+    main { width: min(720px, 100% - 32px); margin: 48px auto; }
+    header { background: linear-gradient(120deg, #213b75, #416dd0); color: white; padding: 30px; border-radius: 22px; }
+    .eyebrow { font-size: .75rem; letter-spacing: .16em; font-weight: 700; color: #c9dcff; }
+    h1 { margin: 8px 0 4px; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+    header p { margin: 0; color: #e0eaff; }
+    .panel { background: white; border: 1px solid #dce3ef; border-radius: 18px; padding: 22px; margin-top: 16px; }
+    .stats { display: flex; gap: 12px; margin-top: 16px; }
+    .stat { flex: 1; background: white; border: 1px solid #dce3ef; border-radius: 16px; padding: 14px 18px; }
+    .stat strong { display: block; font-size: 1.8rem; color: #284f9d; }
+    .stat span, .muted { color: #596780; font-size: .9rem; }
+    label { display: block; font-weight: 650; margin-bottom: 8px; }
+    form { display: flex; gap: 8px; }
+    input[type=text] { flex: 1; min-width: 0; padding: 12px; border: 1px solid #b8c5da; border-radius: 10px; font: inherit; }
+    button { font: inherit; cursor: pointer; border: 0; border-radius: 10px; padding: 10px 16px; background: #315eb6; color: white; }
+    button:hover { filter: brightness(.93); }
+    :focus-visible { outline: 3px solid #6594ed; outline-offset: 3px; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .filters button, .delete { background: #eef2f9; color: #354969; padding: 7px 12px; font-size: .88rem; }
+    .filters button[aria-pressed=true] { background: #dbe7ff; color: #244a98; font-weight: 700; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid #e3e8f1; }
+    li label { display: flex; align-items: center; gap: 10px; flex: 1; margin: 0; font-weight: 500; min-width: 0; }
+    li label span { overflow-wrap: anywhere; }
+    input[type=checkbox] { width: 20px; height: 20px; accent-color: #315eb6; flex: none; }
+    li.done span { text-decoration: line-through; color: #65748c; }
+    .delete { color: #a02938; }
+    #message { margin: 10px 0 0; color: #a02938; }
+    footer { text-align: center; margin: 18px 0; color: #596780; font-size: .85rem; }
+    @media (max-width: 480px) { main { margin: 16px auto; } header, .panel { padding: 18px; } .stat { padding: 10px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">INTERN TASK</div>
+      <h1>รายการงานฝึกงาน</h1>
+      <p>จดงานที่ต้องทำและติดตามความคืบหน้า</p>
+    </header>
+    <section class="stats" aria-label="สรุปงาน">
+      <div class="stat"><strong id="total">0</strong><span>งานทั้งหมด</span></div>
+      <div class="stat"><strong id="pending">0</strong><span>รอทำ</span></div>
+      <div class="stat"><strong id="completed">0</strong><span>เสร็จแล้ว</span></div>
+    </section>
+    <section class="panel">
+      <label for="task">เพิ่มงานใหม่</label>
+      <form id="task-form">
+        <input id="task" type="text" maxlength="200" placeholder="เช่น สรุปรายงานประจำวัน" required>
+        <button type="submit">เพิ่มงาน</button>
+      </form>
+      <p id="message" role="status" hidden></p>
+    </section>
+    <section class="panel">
+      <h2>รายการงาน</h2>
+      <div class="filters" aria-label="กรองรายการ">
+        <button type="button" data-filter="all" aria-pressed="true">ทั้งหมด</button>
+        <button type="button" data-filter="pending" aria-pressed="false">รอทำ</button>
+        <button type="button" data-filter="done" aria-pressed="false">เสร็จแล้ว</button>
+      </div>
+      <ul id="task-list"></ul>
+      <p id="empty" class="muted">ยังไม่มีงานในรายการ</p>
+    </section>
+    <footer>ข้อมูลเก็บไว้ในเบราว์เซอร์ของเครื่องนี้</footer>
+  </main>
+  <script>
+    const storageKey = 'intern-task-v1';
+    const form = document.querySelector('#task-form');
+    const input = document.querySelector('#task');
+    const list = document.querySelector('#task-list');
+    const message = document.querySelector('#message');
+    let filter = 'all';
+    let tasks = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(saved)) tasks = saved.filter(t => t && typeof t.text === 'string' && typeof t.done === 'boolean');
+    } catch { /* Start with an empty list if storage is unavailable or invalid. */ }
+    function save() {
+      try { localStorage.setItem(storageKey, JSON.stringify(tasks)); }
+      catch { message.textContent = 'บันทึกในเครื่องไม่ได้ ข้อมูลจะอยู่จนกว่าจะปิดหน้านี้'; message.hidden = false; }
+    }
+    function render() {
+      const done = tasks.filter(t => t.done).length;
+      document.querySelector('#total').textContent = tasks.length;
+      document.querySelector('#pending').textContent = tasks.length - done;
+      document.querySelector('#completed').textContent = done;
+      list.replaceChildren();
+      tasks.forEach((task, index) => {
+        if (filter === 'pending' && task.done || filter === 'done' && !task.done) return;
+        const row = document.createElement('li');
+        if (task.done) row.className = 'done';
+        const label = document.createElement('label');
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.checked = task.done;
+        check.addEventListener('change', () => { task.done = check.checked; save(); render(); });
+        const title = document.createElement('span');
+        title.textContent = task.text;
+        label.append(check, title);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'delete';
+        remove.textContent = 'ลบ';
+        remove.setAttribute('aria-label', 'ลบงาน ' + task.text);
+        remove.addEventListener('click', () => { tasks.splice(index, 1); save(); render(); });
+        row.append(label, remove);
+        list.append(row);
+      });
+      document.querySelector('#empty').hidden = list.children.length > 0;
+      document.querySelectorAll('[data-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
+    }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.push({ text, done: false });
+      input.value = '';
+      filter = 'all';
+      message.hidden = true;
+      save();
+      render();
+      input.focus();
+    });
+    document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => { filter = button.dataset.filter; render(); }));
+    render();
+  </script>
+</body>
+</html>
